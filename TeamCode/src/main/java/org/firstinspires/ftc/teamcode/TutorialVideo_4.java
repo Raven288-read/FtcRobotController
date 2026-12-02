@@ -8,12 +8,12 @@ public class TutorialVideo_4 extends OpMode {
 
     @Override
     public void init(){
-        telemetry.addData("Hello", "Roboticals");
+
     }
 
     @Override
     public void loop(){
-        
+        telemetry.addData("Hello", "Roboticals");
     }
 
 }
