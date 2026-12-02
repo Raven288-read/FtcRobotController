@@ -222,8 +222,8 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
          * Show motor powers on the Driver Station via telemetry.
          */
 //        telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
-//        telemetry.addLine();
-//        telemetry.update();
+        telemetry.addLine();
+        telemetry.update();
         telemetry.addData("Front Left", frontLeftPower);
         telemetry.addData("Front Right", frontRightPower);
         telemetry.addData("Back Left", backLeftPower);
@@ -237,16 +237,19 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
      */
     @Override
     public void stop() {
+        frontLeft.setPower(0);
+        frontRight.setPower(0);
+        backLeft.setPower(0);
+        backRight.setPower(0);
     }
     void mecanumDrive(double forward, double strafe, double rotate) {
 
-        double frontLeftPower = forward + strafe + rotate;
-        double backLeftPower = forward - strafe + rotate;
+        frontLeftPower = forward + strafe + rotate;
+        backLeftPower = forward - strafe + rotate;
 
-        double frontRightPower = forward - strafe - rotate;
-        double backRightPower = forward + strafe - rotate;
+        frontRightPower = forward - strafe - rotate;
+        backRightPower = forward + strafe - rotate;
 
-// Normalize powers so none exceed 1 or -1
         double maxPower = Math.max(1.0, Math.max(
                 Math.abs(frontLeftPower),
                 Math.max(
@@ -258,12 +261,42 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
                 )
         ));
 
-        frontLeft.setPower(frontLeftPower / maxPower);
-        backLeft.setPower(backLeftPower / maxPower);
+        frontLeftPower /= maxPower;
+        backLeftPower /= maxPower;
+        frontRightPower /= maxPower;
+        backRightPower /= maxPower;
 
-        frontRight.setPower(frontRightPower / maxPower);
-        backRight.setPower(backRightPower / maxPower);
+        frontLeft.setPower(frontLeftPower);
+        backLeft.setPower(backLeftPower);
+        frontRight.setPower(frontRightPower);
+        backRight.setPower(backRightPower);
     }
+//    void mecanumDrive(double forward, double strafe, double rotate) {
+//
+//        frontLeftPower = forward + strafe + rotate;
+//        backLeftPower = forward - strafe + rotate;
+//
+//        frontRightPower = forward - strafe - rotate;
+//        backRightPower = forward + strafe - rotate;
+//
+//// Normalize powers so none exceed 1 or -1
+//        double maxPower = Math.max(1.0, Math.max(
+//                Math.abs(frontLeftPower),
+//                Math.max(
+//                        Math.abs(backLeftPower),
+//                        Math.max(
+//                                Math.abs(frontRightPower),
+//                                Math.abs(backRightPower)
+//                        )
+//                )
+//        ));
+//
+//        frontLeft.setPower(frontLeftPower / maxPower);
+//        backLeft.setPower(backLeftPower / maxPower);
+//
+//        frontRight.setPower(frontRightPower / maxPower);
+//        backRight.setPower(backRightPower / maxPower);
+//    }
 
 //    void arcadeDrive(double forward, double rotate) {
 //        leftPower = forward + rotate;
