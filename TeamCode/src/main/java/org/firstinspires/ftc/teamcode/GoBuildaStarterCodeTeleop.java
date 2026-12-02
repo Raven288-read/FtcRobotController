@@ -30,8 +30,12 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 public class GoBuildaStarterCodeTeleop extends OpMode {
 
     // Declare OpMode members.
-    private DcMotor leftDrive = null;
-    private DcMotor rightDrive = null;
+    private DcMotor frontLeft = null;
+    private DcMotor frontRight = null;
+    private DcMotor backLeft = null;
+    private DcMotor backRight = null;
+    //private DcMotor leftDrive = null;
+    //private DcMotor rightDrive = null;
     private DcMotorEx launcher = null;
     private DcMotor intake = null;
     private CRServo leftIntakeServo = null;
@@ -73,8 +77,13 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
          * to 'get' must correspond to the names assigned during the robot configuration
          * step.
          */
-        leftDrive = hardwareMap.get(DcMotor.class, "left_drive");
-        rightDrive = hardwareMap.get(DcMotor.class, "right_drive");
+        ///leftDrive = hardwareMap.get(DcMotor.class, "left_drive");
+        ///rightDrive = hardwareMap.get(DcMotor.class, "right_drive");
+        frontLeft = hardwareMap.get(DcMotor.class,"Front Left Drivetrain Motor");
+        frontRight = hardwareMap.get(DcMotor.class, "Front Right Drivetrain Motor");
+        backLeft = hardwareMap.get(DcMotor.class, "Back Left Drivetrain Motor");
+        backRight = hardwareMap.get(DcMotor.class, "Back Right Drivetrain Motor");
+
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmillServo = hardwareMap.get(CRServo.class, "windmill");
@@ -88,16 +97,24 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
          * Note: The settings here assume direct drive on left and right wheels. Gear
          * Reduction or 90 Deg drives may require direction flips
          */
-        leftDrive.setDirection(DcMotor.Direction.FORWARD);
-        rightDrive.setDirection(DcMotor.Direction.REVERSE);
+
+        ///leftDrive.setDirection(DcMotor.Direction.FORWARD);
+        ///rightDrive.setDirection(DcMotor.Direction.REVERSE);
+
+        ///Might need to change this depending on the robot
+        //MUST TEST
+        frontLeft.setDirection(DcMotor.Direction.REVERSE);
+        backLeft.setDirection(DcMotor.Direction.REVERSE);
+        frontRight.setDirection(DcMotor.Direction.FORWARD);
+        backRight.setDirection(DcMotor.Direction.FORWARD);
 
         /*
          * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
          * slow down much faster when it is coasting. This creates a much more controllable
          * drivetrain. As the robot stops much quicker.
          */
-        leftDrive.setZeroPowerBehavior(BRAKE);
-        rightDrive.setZeroPowerBehavior(BRAKE);
+        ///leftDrive.setZeroPowerBehavior(BRAKE);
+        ///rightDrive.setZeroPowerBehavior(BRAKE);
         intake.setZeroPowerBehavior(BRAKE);
 
         /*
@@ -159,7 +176,12 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
          * both motors work to rotate the robot. Combinations of these inputs can be used to create
          * more complex maneuvers.
          */
-        arcadeDrive(-gamepad1.left_stick_y, gamepad1.right_stick_x);
+        ///arcadeDrive(-gamepad1.left_stick_y, gamepad1.right_stick_x);
+        mecanumDrive(
+                -gamepad1.left_stick_y,
+                gamepad1.left_stick_x,
+                gamepad1.right_stick_x
+        );
 
         /*
          * Set the intake power variable to equal the right trigger, minus the left trigger.
@@ -206,17 +228,44 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
     @Override
     public void stop() {
     }
+    void mecanumDrive(double forward, double strafe, double rotate) {
 
-    void arcadeDrive(double forward, double rotate) {
-        leftPower = forward + rotate;
-        rightPower = forward - rotate;
+        double frontLeftPower = forward + strafe + rotate;
+        double backLeftPower = forward - strafe + rotate;
 
-        /*
-         * Send calculated power to motors
-         */
-        leftDrive.setPower(leftPower);
-        rightDrive.setPower(rightPower);
+        double frontRightPower = forward - strafe - rotate;
+        double backRightPower = forward + strafe - rotate;
+
+// Normalize powers so none exceed 1 or -1
+        double maxPower = Math.max(1.0, Math.max(
+                Math.abs(frontLeftPower),
+                Math.max(
+                        Math.abs(backLeftPower),
+                        Math.max(
+                                Math.abs(frontRightPower),
+                                Math.abs(backRightPower)
+                        )
+                )
+        ));
+
+        frontLeft.setPower(frontLeftPower / maxPower);
+        backLeft.setPower(backLeftPower / maxPower);
+
+        frontRight.setPower(frontRightPower / maxPower);
+        backRight.setPower(backRightPower / maxPower);
     }
+
+//    void arcadeDrive(double forward, double rotate) {
+//        leftPower = forward + rotate;
+//        rightPower = forward - rotate;
+//
+//        /*
+//         * Send calculated power to motors
+//         */
+//        leftDrive.setPower(leftPower);
+//        rightDrive.setPower(rightPower);
+//}
+
 
     void launch() {
         /*
