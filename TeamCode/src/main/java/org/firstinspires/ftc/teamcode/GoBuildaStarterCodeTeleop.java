@@ -60,8 +60,10 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
      * choose to declare these variables inside the arcadeDrive() function, instead we declare them
      * here so that we can access them in our main loop for telemetry.
      */
-    double leftPower;
-    double rightPower;
+    double frontLeftPower;
+    double frontRightPower;
+    double backLeftPower;
+    double backRightPower;
 
     // Create a variable to set to the intake.
     double intakePower;
@@ -113,8 +115,10 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
          * slow down much faster when it is coasting. This creates a much more controllable
          * drivetrain. As the robot stops much quicker.
          */
-        ///leftDrive.setZeroPowerBehavior(BRAKE);
-        ///rightDrive.setZeroPowerBehavior(BRAKE);
+        frontLeft.setZeroPowerBehavior(BRAKE);
+        frontRight.setZeroPowerBehavior(BRAKE);
+        backLeft.setZeroPowerBehavior(BRAKE);
+        backRight.setZeroPowerBehavior(BRAKE);
         intake.setZeroPowerBehavior(BRAKE);
 
         /*
@@ -217,8 +221,14 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
         /*
          * Show motor powers on the Driver Station via telemetry.
          */
-        telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
-        telemetry.addLine();
+//        telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
+//        telemetry.addLine();
+//        telemetry.update();
+        telemetry.addData("Front Left", frontLeftPower);
+        telemetry.addData("Front Right", frontRightPower);
+        telemetry.addData("Back Left", backLeftPower);
+        telemetry.addData("Back Right", backRightPower);
+
 
     }
 
