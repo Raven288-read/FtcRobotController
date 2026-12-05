@@ -27,7 +27,8 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @TeleOp(name = "BioBuzz StarterBot Teleop", group = "StarterBot")
 //@Disabled
-public class GoBuildaStarterCodeTeleop extends OpMode {
+public class
+GoBuildaStarterCodeTeleop extends OpMode {
 
     // Declare OpMode members.
     private DcMotor frontLeft = null;
@@ -81,16 +82,16 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
          */
         ///leftDrive = hardwareMap.get(DcMotor.class, "left_drive");
         ///rightDrive = hardwareMap.get(DcMotor.class, "right_drive");
-        frontLeft = hardwareMap.get(DcMotor.class,"Front Left Drivetrain Motor");
-        frontRight = hardwareMap.get(DcMotor.class, "Front Right Drivetrain Motor");
-        backLeft = hardwareMap.get(DcMotor.class, "Back Left Drivetrain Motor");
-        backRight = hardwareMap.get(DcMotor.class, "Back Right Drivetrain Motor");
+        frontLeft = hardwareMap.get(DcMotor.class,"Front Left Drive Motor");
+        frontRight = hardwareMap.get(DcMotor.class, "Front Right Drive Motor");
+        backLeft = hardwareMap.get(DcMotor.class, "Back Left Drive Motor");
+        backRight = hardwareMap.get(DcMotor.class, "Back Right Drive Motor");
 
-        intake = hardwareMap.get(DcMotor.class, "intake");
-        launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        windmillServo = hardwareMap.get(CRServo.class, "windmill");
-        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
-        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+        intake = hardwareMap.get(DcMotor.class, "Intake");
+        launcher = hardwareMap.get(DcMotorEx.class, "Launcher");
+        windmillServo = hardwareMap.get(CRServo.class, "Windmill servo");
+        leftIntakeServo = hardwareMap.get(CRServo.class, "Left intake servo");
+        rightIntakeServo = hardwareMap.get(CRServo.class, "Right intake servo");
 
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
@@ -144,7 +145,7 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
          * servos work to pull elements into the intake.
          */
         rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
-        windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        windmillServo.setDirection(DcMotorSimple.Direction.FORWARD);
 
         /*
          * Tell the driver that initialization is complete.
@@ -228,6 +229,8 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
         telemetry.addData("Front Right", frontRightPower);
         telemetry.addData("Back Left", backLeftPower);
         telemetry.addData("Back Right", backRightPower);
+        telemetry.addData("Left Intake", intakePower);
+        telemetry.addData("Right Intake", intakePower);
 
 
     }
@@ -241,6 +244,9 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
         frontRight.setPower(0);
         backLeft.setPower(0);
         backRight.setPower(0);
+        leftIntakeServo.setPower(0);
+        rightIntakeServo.setPower(0);
+        windmillServo.setPower(0);
     }
     void mecanumDrive(double forward, double strafe, double rotate) {
 
@@ -270,6 +276,12 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
         backLeft.setPower(backLeftPower);
         frontRight.setPower(frontRightPower);
         backRight.setPower(backRightPower);
+
+        frontLeftPower *= 0.2;
+        frontRightPower *= 0.2;
+        backLeftPower *= 0.2;
+        backRightPower *= 0.2;
+
     }
 //    void mecanumDrive(double forward, double strafe, double rotate) {
 //
@@ -311,6 +323,7 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
 
 
     void launch() {
+
         /*
          * Calling gamepad1.right_bumper returns a boolean which will be true if the bumper is
          * held down, and false if it is not. Notably, this will continue to be true for every
@@ -339,6 +352,7 @@ public class GoBuildaStarterCodeTeleop extends OpMode {
             windmillServo.setPower(0);
         }
     }
+
 
 
 }
