@@ -53,7 +53,7 @@ GoBuildaStarterCodeTeleop extends OpMode {
      * in the launch() function to only run the windmill servo when the motor is spinning fast
      * enough to make a successful throw.
      */
-    public final int LAUNCHER_TARGET_VELOCITY = 1250;
+    public final int LAUNCHER_TARGET_VELOCITY = 1255;
     public final int LAUNCHER_MIN_VELOCITY = 1200;
 
     /*
@@ -138,14 +138,17 @@ GoBuildaStarterCodeTeleop extends OpMode {
          */
         leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
+        intake.setPower(0);
         windmillServo.setPower(0);
 
         /*
          * Much like our drivetrain motors, we set the right intake servo to reverse so that both
          * servos work to pull elements into the intake.
          */
-        rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
-        windmillServo.setDirection(DcMotorSimple.Direction.FORWARD);
+        rightIntakeServo.setDirection(CRServo.Direction.REVERSE);
+        leftIntakeServo.setDirection(CRServo.Direction.FORWARD);
+        intake.setDirection(DcMotorSimple.Direction.FORWARD);
+        windmillServo.setDirection(CRServo.Direction.REVERSE);
 
         /*
          * Tell the driver that initialization is complete.
@@ -224,13 +227,14 @@ GoBuildaStarterCodeTeleop extends OpMode {
          */
 //        telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
         telemetry.addLine();
-        telemetry.update();
         telemetry.addData("Front Left", frontLeftPower);
         telemetry.addData("Front Right", frontRightPower);
         telemetry.addData("Back Left", backLeftPower);
         telemetry.addData("Back Right", backRightPower);
         telemetry.addData("Left Intake", intakePower);
         telemetry.addData("Right Intake", intakePower);
+        telemetry.addData("Main Intake", intakePower);
+        telemetry.update();
 
 
     }
@@ -247,6 +251,7 @@ GoBuildaStarterCodeTeleop extends OpMode {
         leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
         windmillServo.setPower(0);
+        launcher.setPower(0);
     }
     void mecanumDrive(double forward, double strafe, double rotate) {
 
