@@ -74,6 +74,8 @@ public class GoBuildaStarterCodeAuto extends OpMode
     private ElapsedTime driveTimer = new ElapsedTime();
     private ElapsedTime autoTimer = new ElapsedTime();
 
+    private boolean driveInitialized = false;
+
     // Declare OpMode members.
 
     private DcMotor frontLeft = null;
@@ -299,7 +301,7 @@ public class GoBuildaStarterCodeAuto extends OpMode
      * @return "true" if the motors are within tolerance of the target position for more than
      * holdSeconds. "false" otherwise.
      */
-    boolean drive(double speed, double distance, DistanceUnit distanceUnit, double holdSeconds) {
+    boolean drive(double speed, double forwardDistance, double strafeDistance, DistanceUnit distanceUnit, double holdSeconds) {
         final double TOLERANCE_MM = 10;
         /*
          * In this function we use a DistanceUnits. This is a class that the FTC SDK implements
@@ -310,22 +312,35 @@ public class GoBuildaStarterCodeAuto extends OpMode
          * unit we request from distanceUnit. But if we want to use inches in our function, we could
          * use distanceUnit.toInches() instead!
          */
-        double targetPosition = (distanceUnit.toMm(distance) * TICKS_PER_MM);
+        double forwardTicks = distanceUnit.toMm(forwardDistance)*TICKS_PER_MM;
+        double strafeTicks = distanceUnit.toMm(strafeDistance) * TICKS_PER_MM;
 
-        frontLeft.setTargetPosition((int) targetPosition);
-        frontRight.setTargetPosition((int) targetPosition);
-        backLeft.setTargetPosition((int) targetPosition);
-        backRight.setTargetPosition((int) targetPosition);
+        if(!driveInitialized) {
+            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + (int) (forwardTicks + strafeTicks));
+            frontRight.setTargetPosition(frontRight.getCurrentPosition() + (int) (forwardTicks - strafeTicks));
+            backLeft.setTargetPosition(backLeft.getCurrentPosition() + (int) (forwardTicks - strafeTicks));
+            backRight.setTargetPosition(backRight.getCurrentPosition() + (int) (forwardTicks + strafeTicks));
 
-        frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
-        frontLeft.setPower(speed);
-        frontRight.setPower(speed);
-        backLeft.setPower(speed);
-        backRight.setPower(speed);
+            frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+
+            double power = Math.min(1.0, Math.abs(speed));
+
+            frontLeft.setPower(power);
+            frontRight.setPower(power);
+            backLeft.setPower(power);
+            backRight.setPower(power);
+
+            driveTimer.reset();
+            driveInitialized = true;
+        }
+
+        //Check to see if ALL four wheels reach their targets
+
+        boolean allMotorsAtTarget = Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition())<=TOLERANCE_MM * TICKS_PER_MM && Math.abs(frontRight.getTargetPosition() - 
 
         /*
          * Here we check if we are within tolerance of our target position or not. We calculate the
