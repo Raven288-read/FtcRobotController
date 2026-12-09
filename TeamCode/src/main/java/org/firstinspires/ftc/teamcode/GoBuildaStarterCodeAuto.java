@@ -32,8 +32,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @Autonomous(name="StarterBotAuto", group="StarterBot")
 //@Disabled
-public class GoBuildaStarterCodeAuto extends OpMode
-{
+public class GoBuildaStarterCodeAuto extends OpMode {
     /*
      * These two variables are used to control the velocity of the launcher motor.
      * They are both in encoder ticks per second. The motors we use in the FIRST Tech Challenge
@@ -236,14 +235,14 @@ public class GoBuildaStarterCodeAuto extends OpMode
         switch (autonomousState) {
             case LAUNCH:
                 launch(true);
-                if(autoTimer.seconds() > 10){
+                if (autoTimer.seconds() > 10) {
                     launch(false);
                     intakePower = 0;
                     autonomousState = AutonomousState.DRIVE;
                 }
                 break;
             case DRIVE:
-                if(drive(DRIVE_SPEED, -120, 0, DistanceUnit.MM, 4)){
+                if (drive(DRIVE_SPEED, -120, 0, DistanceUnit.MM, 4)) {
                     autonomousState = AutonomousState.COMPLETE;
                 }
                 break;
@@ -267,7 +266,7 @@ public class GoBuildaStarterCodeAuto extends OpMode
         telemetry.addData("Motor Current Positions", "left (%d), right (%d)",
                 frontLeft.getCurrentPosition(), frontRight.getCurrentPosition(), backLeft.getCurrentPosition(), backRight.getCurrentPosition());
         telemetry.addData("Motor Target Positions", "left (%d), right (%d)",
-                frontLeft.getTargetPosition(), frontRight.getTargetPosition(),backLeft.getTargetPosition(), backRight.getTargetPosition());
+                frontLeft.getTargetPosition(), frontRight.getTargetPosition(), backLeft.getTargetPosition(), backRight.getTargetPosition());
         telemetry.update();
     }
 
@@ -294,10 +293,10 @@ public class GoBuildaStarterCodeAuto extends OpMode
     }
 
     /**
-     * @param speed From 0-1
-     * @param distance In specified unit
+     * @param speed        From 0-1
+     * @param distance     In specified unit
      * @param distanceUnit the unit of measurement for distance
-     * @param holdSeconds the number of seconds to wait at position before returning true.
+     * @param holdSeconds  the number of seconds to wait at position before returning true.
      * @return "true" if the motors are within tolerance of the target position for more than
      * holdSeconds. "false" otherwise.
      */
@@ -312,10 +311,10 @@ public class GoBuildaStarterCodeAuto extends OpMode
          * unit we request from distanceUnit. But if we want to use inches in our function, we could
          * use distanceUnit.toInches() instead!
          */
-        double forwardTicks = distanceUnit.toMm(forwardDistance)*TICKS_PER_MM;
+        double forwardTicks = distanceUnit.toMm(forwardDistance) * TICKS_PER_MM;
         double strafeTicks = distanceUnit.toMm(strafeDistance) * TICKS_PER_MM;
 
-        if(!driveInitialized) {
+        if (!driveInitialized) {
             frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + (int) (forwardTicks + strafeTicks));
             frontRight.setTargetPosition(frontRight.getCurrentPosition() + (int) (forwardTicks - strafeTicks));
             backLeft.setTargetPosition(backLeft.getCurrentPosition() + (int) (forwardTicks - strafeTicks));
@@ -340,7 +339,7 @@ public class GoBuildaStarterCodeAuto extends OpMode
 
         //Check to see if ALL four wheels reach their targets
 
-        boolean allMotorsAtTarget = Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition())<=TOLERANCE_MM * TICKS_PER_MM && Math.abs(frontRight.getTargetPosition() - 
+//        boolean allMotorsAtTarget = Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition())<=TOLERANCE_MM * TICKS_PER_MM && Math.abs(frontRight.getTargetPosition() -
 
         /*
          * Here we check if we are within tolerance of our target position or not. We calculate the
@@ -349,62 +348,77 @@ public class GoBuildaStarterCodeAuto extends OpMode
          * the driveTimer. Only after we reach the target can the timer count higher than our
          * holdSeconds variable.
          */
-        if(Math.abs(targetPosition - leftDrive.getCurrentPosition()) > (TOLERANCE_MM * TICKS_PER_MM)){
+        boolean frontLeftInRange =
+                Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition()) <
+                        (TOLERANCE_MM * TICKS_PER_MM);
+
+        boolean backLeftInRange =
+                Math.abs(backLeft.getTargetPosition() - backLeft.getCurrentPosition()) <
+                        (TOLERANCE_MM * TICKS_PER_MM);
+
+        if (!frontLeftInRange || !backLeftInRange) {
             driveTimer.reset();
         }
 
-        return (driveTimer.seconds() > holdSeconds);
-    }
 
-    /**
-     * @param speed From 0-1
-     * @param angle the amount that the robot should rotate
-     * @param angleUnit the unit that angle is in
-     * @param holdSeconds the number of seconds to wait at position before returning true.
-     * @return True if the motors are within tolerance of the target position for more than
-     *         holdSeconds. False otherwise.
-     */
-    boolean rotate(double speed, double angle, AngleUnit angleUnit, double holdSeconds){
-        final double TOLERANCE_MM = 10;
-
-        /*
-         * Here we establish the number of mm that our drive wheels need to cover to create the
-         * requested angle. We use radians here because it makes the math much easier.
-         * Our robot will have rotated one radian when the wheels of the robot have driven
-         * 1/2 of the track width of our robot in a circle. This is also the radius of the circle
-         * that the robot tracks when it is rotating. So, to find the number of mm that our wheels
-         * need to travel, we just need to multiply the requested angle in radians by the radius
-         * of our turning circle.
+        /**
+         * @param speed From 0-1
+         * @param angle the amount that the robot should rotate
+         * @param angleUnit the unit that angle is in
+         * @param holdSeconds the number of seconds to wait at position before returning true.
+         * @return True if the motors are within tolerance of the target position for more than
+         *         holdSeconds. False otherwise.
          */
-        double targetMm = angleUnit.toRadians(angle)*(TRACK_WIDTH_MM/2);
+        boolean rotate ( double speed, double angle, AngleUnit angleUnit,double holdSeconds){
+            final double TOLERANCE_MM = 10;
 
-        /*
-         * We need to set the left motor to the inverse of the target so that we rotate instead
-         * of driving straight.
-         */
-        double leftTargetPosition = -(targetMm*TICKS_PER_MM);
-        double rightTargetPosition = targetMm*TICKS_PER_MM;
+            /*
+             * Here we establish the number of mm that our drive wheels need to cover to create the
+             * requested angle. We use radians here because it makes the math much easier.
+             * Our robot will have rotated one radian when the wheels of the robot have driven
+             * 1/2 of the track width of our robot in a circle. This is also the radius of the circle
+             * that the robot tracks when it is rotating. So, to find the number of mm that our wheels
+             * need to travel, we just need to multiply the requested angle in radians by the radius
+             * of our turning circle.
+             */
+            double targetMm = angleUnit.toRadians(angle) * (TRACK_WIDTH_MM / 2);
 
-        frontLeft.setTargetPosition((int) leftTargetPosition);
-        frontRight.setTargetPosition((int) leftTargetPosition);
-        backLeft.setTargetPosition((int) leftTargetPosition);
-        backRight.setTargetPosition((int) rightTargetPosition);
+            /*
+             * We need to set the left motor to the inverse of the target so that we rotate instead
+             * of driving straight.
+             */
+            double leftTargetPosition = -(targetMm * TICKS_PER_MM);
+            double rightTargetPosition = targetMm * TICKS_PER_MM;
 
-        frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            frontLeft.setTargetPosition((int) leftTargetPosition);
+            frontRight.setTargetPosition((int) leftTargetPosition);
+            backLeft.setTargetPosition((int) leftTargetPosition);
+            backRight.setTargetPosition((int) rightTargetPosition);
 
-        frontLeft.setPower(speed);
-        frontRight.setPower(speed);
-        backLeft.setPower(speed);
-        backRight.setPower(speed);
+            frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
-        if((Math.abs(leftTargetPosition - leftDrive.getCurrentPosition())) > (TOLERANCE_MM * TICKS_PER_MM)){
-            driveTimer.reset();
+            frontLeft.setPower(speed);
+            frontRight.setPower(speed);
+            backLeft.setPower(speed);
+            backRight.setPower(speed);
+
+            frontLeftInRange =
+                    Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition()) <
+                            (TOLERANCE_MM * TICKS_PER_MM);
+
+            backLeftInRange =
+                    Math.abs(backLeft.getTargetPosition() - backLeft.getCurrentPosition()) <
+                            (TOLERANCE_MM * TICKS_PER_MM);
+
+            if (!frontLeftInRange || !backLeftInRange) {
+                driveTimer.reset();
+            }
+
+            return (driveTimer.seconds() > holdSeconds);
         }
-
-        return (driveTimer.seconds() > holdSeconds);
     }
 }
 
