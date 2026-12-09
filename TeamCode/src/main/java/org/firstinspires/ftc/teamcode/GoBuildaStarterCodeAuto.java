@@ -243,7 +243,7 @@ public class GoBuildaStarterCodeAuto extends OpMode
                 }
                 break;
             case DRIVE:
-                if(drive(DRIVE_SPEED, -120, DistanceUnit.MM, 2,)){
+                if(drive(DRIVE_SPEED, -120, 0, DistanceUnit.MM, 2)){
                     autonomousState = AutonomousState.COMPLETE;
                 }
                 break;
@@ -340,7 +340,7 @@ public class GoBuildaStarterCodeAuto extends OpMode
 
         //Check to see if ALL four wheels reach their targets
 
-//        boolean allMotorsAtTarget = Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition())<=TOLERANCE_MM * TICKS_PER_MM && Math.abs(frontRight.getTargetPosition() -
+        boolean allMotorsAtTarget = Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition())<=TOLERANCE_MM * TICKS_PER_MM && Math.abs(frontRight.getTargetPosition() - 
 
         /*
          * Here we check if we are within tolerance of our target position or not. We calculate the
@@ -349,21 +349,9 @@ public class GoBuildaStarterCodeAuto extends OpMode
          * the driveTimer. Only after we reach the target can the timer count higher than our
          * holdSeconds variable.
          */
-
-        boolean frontLeftInRange =
-                Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition()) <
-                        (TOLERANCE_MM * TICKS_PER_MM);
-
-        boolean backLeftInRange =
-                Math.abs(backLeft.getTargetPosition() - backLeft.getCurrentPosition()) <
-                        (TOLERANCE_MM * TICKS_PER_MM);
-
-        if (!frontLeftInRange || !backLeftInRange) {
+        if(Math.abs(targetPosition - leftDrive.getCurrentPosition()) > (TOLERANCE_MM * TICKS_PER_MM)){
             driveTimer.reset();
         }
-//        if(Math.abs(targetPosition - leftDrive.getCurrentPosition()) > (TOLERANCE_MM * TICKS_PER_MM)){
-//            driveTimer.reset();
-//        }
 
         return (driveTimer.seconds() > holdSeconds);
     }
