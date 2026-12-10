@@ -262,7 +262,7 @@ public class GoBuildaStarterCodeAuto extends OpMode {
                 }
 
             case DRIVEINPARK:
-                if(drive(DRIVE_SPEED, -120, 0, DistanceUnit.MM, 2)){
+                if(drive(DRIVE_SPEED, -110, 0, DistanceUnit.MM, 2)){
                     autonomousState=AutonomousState.COMPLETE;
                 }
                 break;
