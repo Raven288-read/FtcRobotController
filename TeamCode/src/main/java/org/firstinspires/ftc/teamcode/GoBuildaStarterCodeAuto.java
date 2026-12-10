@@ -30,7 +30,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  * main robot "loop," continuously checking for conditions that allow us to move to the next step.
  */
 
-@Autonomous(name="StarterBotAuto", group="StarterBot")
+@Autonomous(name="GoBildaStarterCodeAuto", group="StarterBot")
 //@Disabled
 public class GoBuildaStarterCodeAuto extends OpMode {
     /*
@@ -104,9 +104,13 @@ public class GoBuildaStarterCodeAuto extends OpMode {
         LAUNCH,
         DRIVEOUTPARK,
 
-        WAIT,
+        ROTATERIGHT,
 
-        DRIVEINPARK,
+        GOSTRAIGHT,
+
+        GORIGHT,
+
+        GOPARK,
 
         COMPLETE
     }
@@ -207,6 +211,15 @@ public class GoBuildaStarterCodeAuto extends OpMode {
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
         windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        /**
+         * @param speed       From 0-1
+         * @param angle       the amount that the robot should rotate
+         * @param angleUnit   the unit that angle is in
+         * @param holdSeconds the number of seconds to wait at position before returning true.
+         * @return True if the motors are within tolerance of the target position for more than
+         * holdSeconds. False otherwise.
+         */
+
         // Tell the driver that initialization is complete.
         telemetry.addData("Status", "Initialized");
         telemetry.update();
@@ -232,6 +245,14 @@ public class GoBuildaStarterCodeAuto extends OpMode {
      */
     @Override
     public void loop() {
+        /**
+         * @param speed       From 0-1
+         * @param angle       the amount that the robot should rotate
+         * @param angleUnit   the unit that angle is in
+         * @param holdSeconds the number of seconds to wait at position before returning true.
+         * @return True if the motors are within tolerance of the target position for more than
+         * holdSeconds. False otherwise.
+         */
         /*
          * TECH TIP: Switch Statements
          * switch statements are an excellent way to take advantage of an enum. They work very
@@ -250,22 +271,36 @@ public class GoBuildaStarterCodeAuto extends OpMode {
                     autonomousState = AutonomousState.DRIVEOUTPARK;
                 }
                 break;
+
             case DRIVEOUTPARK:
-                if (drive(DRIVE_SPEED, 120, 0, DistanceUnit.MM, 4)) {
-                    autonomousState = AutonomousState.WAIT;
+                if (drive(DRIVE_SPEED, 600, 0, DistanceUnit.MM, 10)) {
+                    autonomousState = AutonomousState.ROTATERIGHT;
                 }
                 break;
 
-            case WAIT:
-                if(drive(DRIVE_SPEED, 0, 0, DistanceUnit.MM, 23)){
-                    autonomousState=AutonomousState.DRIVEINPARK;
+            case ROTATERIGHT:
+                if(rotate(DRIVE_SPEED, 90, AngleUnit.DEGREES, 10 )){
+                    autonomousState=AutonomousState.GOSTRAIGHT;
                 }
 
-            case DRIVEINPARK:
-                if(drive(DRIVE_SPEED, -110, 0, DistanceUnit.MM, 2)){
-                    autonomousState=AutonomousState.COMPLETE;
+            case GOSTRAIGHT:
+                if(drive(DRIVE_SPEED, 300, 0, DistanceUnit.MM, 10)){
+                    autonomousState=AutonomousState.GORIGHT;
                 }
                 break;
+
+            case GORIGHT:
+                if(rotate(DRIVE_SPEED, 90, AngleUnit.DEGREES, 10 )){
+                    autonomousState=AutonomousState.GOPARK;
+                }
+                break;
+
+            case GOPARK:
+                if(drive(DRIVE_SPEED, 600, 0, DistanceUnit.MM, 10)){
+
+                }
+                break;
+
 
             case COMPLETE:
                 telemetry.addLine("Auto Complete!");
