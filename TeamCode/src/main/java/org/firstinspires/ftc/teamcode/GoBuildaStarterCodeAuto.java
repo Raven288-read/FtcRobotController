@@ -99,8 +99,15 @@ public class GoBuildaStarterCodeAuto extends OpMode {
      * loops within loops, and "waits."
      */
     private enum AutonomousState {
+
+        //Launch isn't being used for this comp because not enough time yk
         LAUNCH,
-        DRIVE,
+        DRIVEOUTPARK,
+
+        WAIT,
+
+        DRIVEINPARK,
+
         COMPLETE
     }
 
@@ -123,7 +130,7 @@ public class GoBuildaStarterCodeAuto extends OpMode {
          * the state machine by moving to other enum members.
          * We do the same for our launcher state machine, setting it to IDLE before we use it later.
          */
-        autonomousState = AutonomousState.LAUNCH;
+        autonomousState = AutonomousState.DRIVEOUTPARK;
 
 
         /*
@@ -202,6 +209,7 @@ public class GoBuildaStarterCodeAuto extends OpMode {
 
         // Tell the driver that initialization is complete.
         telemetry.addData("Status", "Initialized");
+        telemetry.update();
     }
 
     /*
@@ -239,16 +247,29 @@ public class GoBuildaStarterCodeAuto extends OpMode {
                 if (autoTimer.seconds() > 10) {
                     launch(false);
                     intakePower = 0;
-                    autonomousState = AutonomousState.DRIVE;
+                    autonomousState = AutonomousState.DRIVEOUTPARK;
                 }
                 break;
-            case DRIVE:
+            case DRIVEOUTPARK:
                 if (drive(DRIVE_SPEED, 120, 0, DistanceUnit.MM, 4)) {
-                    autonomousState = AutonomousState.COMPLETE;
+                    autonomousState = AutonomousState.WAIT;
                 }
                 break;
+
+            case WAIT:
+                if(drive(DRIVE_SPEED, 0, 0, DistanceUnit.MM, 23)){
+                    autonomousState=AutonomousState.COMPLETE
+                }
+
+            case DRIVEINPARK:
+                if(drive(DRIVE_SPEED, -120, 0, DistanceUnit.MM, 2)){
+                    autonomousState=AutonomousState.COMPLETE
+                }
+                break;
+
             case COMPLETE:
                 telemetry.addLine("Auto Complete!");
+                telemetry.update();
                 break;
         }
 
