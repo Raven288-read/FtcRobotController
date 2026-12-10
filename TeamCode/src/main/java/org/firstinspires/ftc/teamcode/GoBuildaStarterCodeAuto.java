@@ -197,6 +197,7 @@ public class GoBuildaStarterCodeAuto extends OpMode {
          */
         rightIntakeServo.setDirection(CRServo.Direction.REVERSE);
         leftIntakeServo.setDirection(CRServo.Direction.FORWARD);
+        intake.setDirection(DcMotorSimple.Direction.FORWARD);
         windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
         // Tell the driver that initialization is complete.
@@ -293,10 +294,10 @@ public class GoBuildaStarterCodeAuto extends OpMode {
     }
 
     /**
-     * @param speed        From 0-1
-     * @param forwardDistance     In specified unit
-     * @param distanceUnit the unit of measurement for distance
-     * @param holdSeconds  the number of seconds to wait at position before returning true.
+     * @param speed           From 0-1
+     * @param forwardDistance In specified unit
+     * @param distanceUnit    the unit of measurement for distance
+     * @param holdSeconds     the number of seconds to wait at position before returning true.
      * @return "true" if the motors are within tolerance of the target position for more than
      * holdSeconds. "false" otherwise.
      */
@@ -362,65 +363,101 @@ public class GoBuildaStarterCodeAuto extends OpMode {
         return true;
     }
 
-        /**
-         * @param speed From 0-1
-         * @param angle the amount that the robot should rotate
-         * @param angleUnit the unit that angle is in
-         * @param holdSeconds the number of seconds to wait at position before returning true.
-         * @return True if the motors are within tolerance of the target position for more than
-         *         holdSeconds. False otherwise.
+    /**
+     * @param speed       From 0-1
+     * @param angle       the amount that the robot should rotate
+     * @param angleUnit   the unit that angle is in
+     * @param holdSeconds the number of seconds to wait at position before returning true.
+     * @return True if the motors are within tolerance of the target position for more than
+     * holdSeconds. False otherwise.
+     */
+    boolean rotate(double speed, double angle, AngleUnit angleUnit, double holdSeconds) {
+        final double TOLERANCE_MM = 10;
+
+        /*
+         * Here we establish the number of mm that our drive wheels need to cover to create the
+         * requested angle. We use radians here because it makes the math much easier.
+         * Our robot will have rotated one radian when the wheels of the robot have driven
+         * 1/2 of the track width of our robot in a circle. This is also the radius of the circle
+         * that the robot tracks when it is rotating. So, to find the number of mm that our wheels
+         * need to travel, we just need to multiply the requested angle in radians by the radius
+         * of our turning circle.
          */
-        boolean rotate ( double speed, double angle, AngleUnit angleUnit,double holdSeconds){
-            final double TOLERANCE_MM = 10;
+        double targetMm = angleUnit.toRadians(angle) * (TRACK_WIDTH_MM / 2);
 
-            /*
-             * Here we establish the number of mm that our drive wheels need to cover to create the
-             * requested angle. We use radians here because it makes the math much easier.
-             * Our robot will have rotated one radian when the wheels of the robot have driven
-             * 1/2 of the track width of our robot in a circle. This is also the radius of the circle
-             * that the robot tracks when it is rotating. So, to find the number of mm that our wheels
-             * need to travel, we just need to multiply the requested angle in radians by the radius
-             * of our turning circle.
-             */
-            double targetMm = angleUnit.toRadians(angle) * (TRACK_WIDTH_MM / 2);
+        /*
+         * We need to set the left motor to the inverse of the target so that we rotate instead
+         * of driving straight.
+         */
+        double leftTargetPosition = -(targetMm * TICKS_PER_MM);
+        double rightTargetPosition = targetMm * TICKS_PER_MM;
 
-            /*
-             * We need to set the left motor to the inverse of the target so that we rotate instead
-             * of driving straight.
-             */
-            double leftTargetPosition = -(targetMm * TICKS_PER_MM);
-            double rightTargetPosition = targetMm * TICKS_PER_MM;
+        frontLeft.setTargetPosition((int) leftTargetPosition);
+        frontRight.setTargetPosition((int) leftTargetPosition);
+        backLeft.setTargetPosition((int) leftTargetPosition);
+        backRight.setTargetPosition((int) rightTargetPosition);
 
-            frontLeft.setTargetPosition((int) leftTargetPosition);
-            frontRight.setTargetPosition((int) leftTargetPosition);
-            backLeft.setTargetPosition((int) leftTargetPosition);
-            backRight.setTargetPosition((int) rightTargetPosition);
+        frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
-            frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        frontLeft.setPower(speed);
+        frontRight.setPower(speed);
+        backLeft.setPower(speed);
+        backRight.setPower(speed);
 
-            frontLeft.setPower(speed);
-            frontRight.setPower(speed);
-            backLeft.setPower(speed);
-            backRight.setPower(speed);
+        boolean frontLeftInRange =
+                Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition()) <
+                        (TOLERANCE_MM * TICKS_PER_MM);
 
-            boolean frontLeftInRange =
-                    Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition()) <
-                            (TOLERANCE_MM * TICKS_PER_MM);
+        boolean backLeftInRange =
+                Math.abs(backLeft.getTargetPosition() - backLeft.getCurrentPosition()) <
+                        (TOLERANCE_MM * TICKS_PER_MM);
 
-            boolean backLeftInRange =
-                    Math.abs(backLeft.getTargetPosition() - backLeft.getCurrentPosition()) <
-                            (TOLERANCE_MM * TICKS_PER_MM);
-
-            if (!frontLeftInRange || !backLeftInRange) {
-                driveTimer.reset();
-            }
-
-            return (driveTimer.seconds() > holdSeconds);
+        if (!frontLeftInRange || !backLeftInRange) {
+            driveTimer.reset();
         }
+
+        return (driveTimer.seconds() > holdSeconds);
     }
+
+    boolean strafe(double speed, double sidewaysDistance, DistanceUnit distanceUnit, double holdSeconds) {
+        final double TOLERANCE_MM = 10;
+
+        double targetPosition = distanceUnit.toMm(sidewaysDistance) * TICKS_PER_MM;
+
+        frontLeft.setTargetPosition((int) targetPosition);
+        frontRight.setTargetPosition((int) -targetPosition);
+        backLeft.setTargetPosition((int) -targetPosition);
+        backRight.setTargetPosition((int) targetPosition);
+
+        frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+
+        frontLeft.setPower(speed);
+        frontRight.setPower(speed);
+        backLeft.setPower(speed);
+        backRight.setPower(speed);
+
+        boolean allAtTarget =
+                Math.abs(targetPosition - frontLeft.getCurrentPosition()) <= TOLERANCE_MM * TICKS_PER_MM &&
+                        Math.abs(-targetPosition - frontRight.getCurrentPosition()) <= TOLERANCE_MM * TICKS_PER_MM &&
+                        Math.abs(-targetPosition - backLeft.getCurrentPosition()) <= TOLERANCE_MM * TICKS_PER_MM &&
+                        Math.abs(targetPosition - backRight.getCurrentPosition()) <= TOLERANCE_MM * TICKS_PER_MM;
+        if (!allAtTarget) {
+            driveTimer.reset();
+        }
+
+        return driveTimer.seconds() > holdSeconds;
+
+    }
+    }
+
+
+
 
 
 
