@@ -1,5 +1,5 @@
 package org.firstinspires.ftc.teamcode;
-package org.firstinspires.ftc.teamcode;
+
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
@@ -88,6 +88,7 @@ public class TrialandError extends OpMode
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
+    private int targetPosition;
 
     /*
      * TECH TIP: State Machines
@@ -102,7 +103,10 @@ public class TrialandError extends OpMode
      */
     private enum AutonomousState {
         LAUNCH,
-        DRIVE,
+        DRIVE_TO_SPOT,
+
+        STRAFE_AIM,
+
         COMPLETE
     }
 
@@ -240,17 +244,33 @@ public class TrialandError extends OpMode
                 if(autoTimer.seconds() > 10){
                     launch(false);
                     intakePower = 0;
-                    autonomousState = AutonomousState.DRIVE;
+                    autonomousState = AutonomousState.DRIVE_TO_SPOT;
                 }
                 break;
-            case DRIVE:
+            case DRIVE_TO_SPOT:
                 //fill in the strafeDistance with how much it should go and forward distance to how much it should go at the end
-                if(drive(DRIVE_SPEED, -120, 130, DistanceUnit.MM, 2)){
+                if(drive(DRIVE_SPEED, 300, 0, DistanceUnit.MM, 3)){
+                    autonomousState = AutonomousState.STRAFE_AIM;
+                }
+                break;
+
+            case STRAFE_AIM:
+                if(drive(DRIVE_SPEED, 0, 100, DistanceUnit.MM, 3)){
                     autonomousState = AutonomousState.COMPLETE;
                 }
-                break;
+
             case COMPLETE:
-                telemetry.addLine("Auto Complete! Yippee");
+                frontLeft.setPower(0);
+                frontRight.setPower(0);
+                backLeft.setPower(0);
+                backRight.setPower(0);
+                intake.setPower(0);
+                launcher.setPower(0);
+                leftIntakeServo.setPower(0);
+                rightIntakeServo.setPower(0);
+                windmillServo.setPower(0);
+                telemetry.addLine("Auto Complete!");
+                telemetry.update();
                 break;
         }
 
@@ -278,6 +298,7 @@ public class TrialandError extends OpMode
      */
     @Override
     public void stop() {
+        telemetry.addData("Wow you clicked stop!", autonomousState);
     }
 
     void launch(boolean input) {
@@ -288,8 +309,8 @@ public class TrialandError extends OpMode
         }
 
         if (input && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
-            windmillServo.setPower(1);
-            intakePower += 0.5;
+            windmillServo.setPower(2);
+            intakePower += 1;
         } else {
             windmillServo.setPower(0);
         }
@@ -351,9 +372,8 @@ public class TrialandError extends OpMode
                  * the driveTimer. Only after we reach the target can the timer count higher than our
                  * holdSeconds variable.
                  */
-        if(Math.abs(targetPosition - leftDrive.getCurrentPosition()) > (TOLERANCE_MM * TICKS_PER_MM)){
+        if(Math.abs(targetPosition - (frontLeft.getCurrentPosition()+backLeft.getCurrentPosition())) > (TOLERANCE_MM * TICKS_PER_MM))
             driveTimer.reset();
-        }
 
         return (driveTimer.seconds() > holdSeconds);
     }
@@ -402,7 +422,7 @@ public class TrialandError extends OpMode
         backLeft.setPower(speed);
         backRight.setPower(speed);
 
-        if((Math.abs(leftTargetPosition - leftDrive.getCurrentPosition())) > (TOLERANCE_MM * TICKS_PER_MM)){
+        if((Math.abs(leftTargetPosition - (backLeft.getCurrentPosition()+frontLeft.getCurrentPosition()))) > (TOLERANCE_MM * TICKS_PER_MM)){
             driveTimer.reset();
         }
 

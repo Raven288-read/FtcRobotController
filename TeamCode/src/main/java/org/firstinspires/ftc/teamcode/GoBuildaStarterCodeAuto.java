@@ -242,7 +242,7 @@ public class GoBuildaStarterCodeAuto extends OpMode {
                 }
                 break;
             case DRIVE:
-                if (drive(DRIVE_SPEED, -120, 0, DistanceUnit.MM, 4)) {
+                if (drive(DRIVE_SPEED, 120, 0, DistanceUnit.MM, 4)) {
                     autonomousState = AutonomousState.COMPLETE;
                 }
                 break;
@@ -294,7 +294,7 @@ public class GoBuildaStarterCodeAuto extends OpMode {
 
     /**
      * @param speed        From 0-1
-     * @param distance     In specified unit
+     * @param forwardDistance     In specified unit
      * @param distanceUnit the unit of measurement for distance
      * @param holdSeconds  the number of seconds to wait at position before returning true.
      * @return "true" if the motors are within tolerance of the target position for more than
@@ -359,7 +359,8 @@ public class GoBuildaStarterCodeAuto extends OpMode {
         if (!frontLeftInRange || !backLeftInRange) {
             driveTimer.reset();
         }
-
+        return true;
+    }
 
         /**
          * @param speed From 0-1
@@ -405,11 +406,11 @@ public class GoBuildaStarterCodeAuto extends OpMode {
             backLeft.setPower(speed);
             backRight.setPower(speed);
 
-            frontLeftInRange =
+            boolean frontLeftInRange =
                     Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition()) <
                             (TOLERANCE_MM * TICKS_PER_MM);
 
-            backLeftInRange =
+            boolean backLeftInRange =
                     Math.abs(backLeft.getTargetPosition() - backLeft.getCurrentPosition()) <
                             (TOLERANCE_MM * TICKS_PER_MM);
 
@@ -420,7 +421,7 @@ public class GoBuildaStarterCodeAuto extends OpMode {
             return (driveTimer.seconds() > holdSeconds);
         }
     }
-}
+
 
 
 
