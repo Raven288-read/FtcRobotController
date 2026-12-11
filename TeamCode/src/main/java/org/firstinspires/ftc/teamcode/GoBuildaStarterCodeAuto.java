@@ -30,7 +30,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  * main robot "loop," continuously checking for conditions that allow us to move to the next step.
  */
 
-@Autonomous(name="GoBildaStarterCodeAuto", group="StarterBot")
+@Autonomous(name="IfRobotIsOneSpaceToLeftOfParking", group="StarterBot")
 //@Disabled
 public class GoBuildaStarterCodeAuto extends OpMode {
     /*
@@ -427,7 +427,6 @@ public class GoBuildaStarterCodeAuto extends OpMode {
             return true;
         }
     }
-
     /**
      * @param speed       From 0-1
      * @param angle       the amount that the robot should rotate
@@ -438,7 +437,6 @@ public class GoBuildaStarterCodeAuto extends OpMode {
      */
     boolean rotate(double speed, double angle, AngleUnit angleUnit, double holdSeconds) {
         final double TOLERANCE_MM = 10;
-
         /*
          * Here we establish the number of mm that our drive wheels need to cover to create the
          * requested angle. We use radians here because it makes the math much easier.
@@ -449,7 +447,6 @@ public class GoBuildaStarterCodeAuto extends OpMode {
          * of our turning circle.
          */
         double targetMm = angleUnit.toRadians(angle) * (TRACK_WIDTH_MM / 2);
-
         /*
          * We need to set the left motor to the inverse of the target so that we rotate instead
          * of driving straight.
