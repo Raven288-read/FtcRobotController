@@ -106,11 +106,11 @@ public class GoBILDAStarterCodeAuto2 extends OpMode {
         LAUNCH,
         DRIVEOUTPARK,
 
-        ROTATERIGHT,
+        ROTATELEFT,
 
         GOSTRAIGHT,
 
-        GORIGHT,
+        GOLEFT,
 
         GOPARK,
 
@@ -276,12 +276,12 @@ public class GoBILDAStarterCodeAuto2 extends OpMode {
 
             case DRIVEOUTPARK:
                 if (drive(DRIVE_SPEED, 600, 0, DistanceUnit.MM, 10)) {
-                    autonomousState = AutonomousState.ROTATERIGHT;
+                    autonomousState = AutonomousState.ROTATELEFT;
                     driveInitialized = false;
                 }
                 break;
 
-            case ROTATERIGHT:
+            case ROTATELEFT:
                 if(rotate(DRIVE_SPEED, -90, AngleUnit.DEGREES, 10 )){
                     autonomousState=AutonomousState.GOSTRAIGHT;
                     rotateInitialized = false;
@@ -289,12 +289,12 @@ public class GoBILDAStarterCodeAuto2 extends OpMode {
 
             case GOSTRAIGHT:
                 if(drive(DRIVE_SPEED, 300, 0, DistanceUnit.MM, 10)){
-                    autonomousState=AutonomousState.GORIGHT;
+                    autonomousState=AutonomousState.GOLEFT;
                     driveInitialized = false;
                 }
                 break;
 
-            case GORIGHT:
+            case GOLEFT:
                 if(rotate(DRIVE_SPEED, -90, AngleUnit.DEGREES, 10 )){
                     autonomousState=AutonomousState.GOPARK;
                     rotateInitialized = false;
