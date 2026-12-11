@@ -74,6 +74,8 @@ public class GoBuildaStarterCodeAuto extends OpMode {
     private ElapsedTime autoTimer = new ElapsedTime();
 
     private boolean driveInitialized = false;
+    private boolean rotateInitialized = false;
+
 
     // Declare OpMode members.
 
@@ -254,7 +256,7 @@ public class GoBuildaStarterCodeAuto extends OpMode {
          * holdSeconds. False otherwise.
          */
         /*
-         * TECH TIP: Switch Statements
+         * TECH TIP: Switch Statements:
          * switch statements are an excellent way to take advantage of an enum. They work very
          * similarly to a series of "if" statements, but allow for cleaner and more readable code.
          * We switch between each enum member and write the code that should run when our enum
@@ -275,29 +277,34 @@ public class GoBuildaStarterCodeAuto extends OpMode {
             case DRIVEOUTPARK:
                 if (drive(DRIVE_SPEED, 600, 0, DistanceUnit.MM, 10)) {
                     autonomousState = AutonomousState.ROTATERIGHT;
+                    driveInitialized = false;
                 }
                 break;
 
             case ROTATERIGHT:
                 if(rotate(DRIVE_SPEED, 90, AngleUnit.DEGREES, 10 )){
                     autonomousState=AutonomousState.GOSTRAIGHT;
+                    rotateInitialized = false;
                 }
 
             case GOSTRAIGHT:
                 if(drive(DRIVE_SPEED, 300, 0, DistanceUnit.MM, 10)){
                     autonomousState=AutonomousState.GORIGHT;
+                    driveInitialized = false;
                 }
                 break;
 
             case GORIGHT:
                 if(rotate(DRIVE_SPEED, 90, AngleUnit.DEGREES, 10 )){
                     autonomousState=AutonomousState.GOPARK;
+                    rotateInitialized = false;
                 }
                 break;
 
             case GOPARK:
                 if(drive(DRIVE_SPEED, 600, 0, DistanceUnit.MM, 10)){
-
+                    autonomousState = AutonomousState.COMPLETE;
+                    driveInitialized = false;
                 }
                 break;
 
@@ -414,9 +421,11 @@ public class GoBuildaStarterCodeAuto extends OpMode {
                         (TOLERANCE_MM * TICKS_PER_MM);
 
         if (!frontLeftInRange || !backLeftInRange) {
+            return false;
+        } else {
             driveTimer.reset();
+            return true;
         }
-        return true;
     }
 
     /**
@@ -447,22 +456,25 @@ public class GoBuildaStarterCodeAuto extends OpMode {
          */
         double leftTargetPosition = -(targetMm * TICKS_PER_MM);
         double rightTargetPosition = targetMm * TICKS_PER_MM;
+        if(!rotateInitialized) {
+            frontLeft.setTargetPosition((int) leftTargetPosition);
+            frontRight.setTargetPosition((int) leftTargetPosition);
+            backLeft.setTargetPosition((int) leftTargetPosition);
+            backRight.setTargetPosition((int) rightTargetPosition);
 
-        frontLeft.setTargetPosition((int) leftTargetPosition);
-        frontRight.setTargetPosition((int) leftTargetPosition);
-        backLeft.setTargetPosition((int) leftTargetPosition);
-        backRight.setTargetPosition((int) rightTargetPosition);
+            frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
-        frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            frontLeft.setPower(speed);
+            frontRight.setPower(speed);
+            backLeft.setPower(speed);
+            backRight.setPower(speed);
 
-        frontLeft.setPower(speed);
-        frontRight.setPower(speed);
-        backLeft.setPower(speed);
-        backRight.setPower(speed);
-
+            driveTimer.reset();
+            rotateInitialized = true;
+        }
         boolean frontLeftInRange =
                 Math.abs(frontLeft.getTargetPosition() - frontLeft.getCurrentPosition()) <
                         (TOLERANCE_MM * TICKS_PER_MM);
@@ -472,10 +484,16 @@ public class GoBuildaStarterCodeAuto extends OpMode {
                         (TOLERANCE_MM * TICKS_PER_MM);
 
         if (!frontLeftInRange || !backLeftInRange) {
+            return false;
+        }else{
             driveTimer.reset();
+            return true;
         }
 
-        return (driveTimer.seconds() > holdSeconds);
+        // Use this logic if the position check isn't working:
+        //comment out lines 478-491 and uncomment the following line.
+        //Do the same for the boolean drive logic as well.
+        // return (driveTimer.seconds() > holdSeconds);
     }
 
     boolean strafe(double speed, double sidewaysDistance, DistanceUnit distanceUnit, double holdSeconds) {
@@ -510,7 +528,7 @@ public class GoBuildaStarterCodeAuto extends OpMode {
         return driveTimer.seconds() > holdSeconds;
 
     }
-    }
+}
 
 
 
