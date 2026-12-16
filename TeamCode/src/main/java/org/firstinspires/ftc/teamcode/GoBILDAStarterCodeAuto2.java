@@ -30,7 +30,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  * main robot "loop," continuously checking for conditions that allow us to move to the next step.
  */
 
-@Autonomous(name="IfRobotIsOneSpaceToRightOfParking", group="StarterBot")
+@Autonomous(name="RobotIsOneSpaceToRightOfParking(DONTDO)", group="StarterBot")
 //@Disabled
 public class GoBILDAStarterCodeAuto2 extends OpMode {
     /*

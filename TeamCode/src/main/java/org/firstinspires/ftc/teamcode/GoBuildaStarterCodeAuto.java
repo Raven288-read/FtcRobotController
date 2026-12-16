@@ -30,7 +30,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  * main robot "loop," continuously checking for conditions that allow us to move to the next step.
  */
 
-@Autonomous(name="IfRobotIsOneSpaceToLeftOfParking", group="StarterBot")
+@Autonomous(name="StrafeTest", group="StarterBot")
 //@Disabled
 public class GoBuildaStarterCodeAuto extends OpMode {
     /*
@@ -75,6 +75,7 @@ public class GoBuildaStarterCodeAuto extends OpMode {
 
     private boolean driveInitialized = false;
     private boolean rotateInitialized = false;
+    private boolean strafeInitialized = false;
 
 
     // Declare OpMode members.
@@ -275,34 +276,34 @@ public class GoBuildaStarterCodeAuto extends OpMode {
                 break;
 
             case DRIVEOUTPARK:
-                if (drive(DRIVE_SPEED, 600, 0, DistanceUnit.MM, 10)) {
+                if (drive(DRIVE_SPEED, 600, 0, DistanceUnit.MM, 3)) {
                     autonomousState = AutonomousState.ROTATERIGHT;
                     driveInitialized = false;
                 }
                 break;
 
             case ROTATERIGHT:
-                if(rotate(DRIVE_SPEED, 90, AngleUnit.DEGREES, 10 )){
+                if(strafe(DRIVE_SPEED, 300, DistanceUnit.MM, 3)){
                     autonomousState=AutonomousState.GOSTRAIGHT;
-                    rotateInitialized = false;
+                    strafeInitialized = false;
                 }
 
             case GOSTRAIGHT:
-                if(drive(DRIVE_SPEED, 300, 0, DistanceUnit.MM, 10)){
+                if(drive(DRIVE_SPEED, 300, 0, DistanceUnit.MM, 3)){
                     autonomousState=AutonomousState.GORIGHT;
                     driveInitialized = false;
                 }
                 break;
 
             case GORIGHT:
-                if(rotate(DRIVE_SPEED, 90, AngleUnit.DEGREES, 10 )){
+                if(strafe(DRIVE_SPEED, 300,DistanceUnit.MM, 3)){
                     autonomousState=AutonomousState.GOPARK;
-                    rotateInitialized = false;
+                    strafeInitialized = false;
                 }
                 break;
 
             case GOPARK:
-                if(drive(DRIVE_SPEED, 600, 0, DistanceUnit.MM, 10)){
+                if(drive(DRIVE_SPEED, 600, 0, DistanceUnit.MM, 3)){
                     autonomousState = AutonomousState.COMPLETE;
                     driveInitialized = false;
                 }
@@ -497,22 +498,25 @@ public class GoBuildaStarterCodeAuto extends OpMode {
         final double TOLERANCE_MM = 10;
 
         double targetPosition = distanceUnit.toMm(sidewaysDistance) * TICKS_PER_MM;
+        if(!strafeInitialized) {
+            frontLeft.setTargetPosition((int) targetPosition);
+            frontRight.setTargetPosition((int) -targetPosition);
+            backLeft.setTargetPosition((int) -targetPosition);
+            backRight.setTargetPosition((int) targetPosition);
 
-        frontLeft.setTargetPosition((int) targetPosition);
-        frontRight.setTargetPosition((int) -targetPosition);
-        backLeft.setTargetPosition((int) -targetPosition);
-        backRight.setTargetPosition((int) targetPosition);
+            frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
-        frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            frontLeft.setPower(speed);
+            frontRight.setPower(speed);
+            backLeft.setPower(speed);
+            backRight.setPower(speed);
 
-        frontLeft.setPower(speed);
-        frontRight.setPower(speed);
-        backLeft.setPower(speed);
-        backRight.setPower(speed);
-
+            driveTimer.reset();
+            strafeInitialized = true;
+        }
         boolean allAtTarget =
                 Math.abs(targetPosition - frontLeft.getCurrentPosition()) <= TOLERANCE_MM * TICKS_PER_MM &&
                         Math.abs(-targetPosition - frontRight.getCurrentPosition()) <= TOLERANCE_MM * TICKS_PER_MM &&

@@ -30,7 +30,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  * main robot "loop," continuously checking for conditions that allow us to move to the next step.
  */
 
-@Autonomous(name="IfRobotGoStraight", group="StarterBot")
+@Autonomous(name="RobotGoStraightV3" +
+        "", group="StarterBot")
 //@Disabled
 public class GOSTRAIGHT extends OpMode {
     /*
@@ -55,7 +56,7 @@ public class GOSTRAIGHT extends OpMode {
      * robot. Track width is used to determine the amount of linear distance each wheel needs to
      * travel to create a specified rotation of the robot.
      */
-    final double DRIVE_SPEED = 0.5;
+    final double DRIVE_SPEED = 0.3;
     final double ROTATE_SPEED = 0.2;
     final double WHEEL_DIAMETER_MM = 96;
     final double ENCODER_TICKS_PER_REV = 537.7;
@@ -259,7 +260,7 @@ public class GOSTRAIGHT extends OpMode {
         switch (autonomousState) {
             case LAUNCH:
                 launch(true);
-                if (autoTimer.seconds() > 10) {
+                if (autoTimer.seconds() > 0.25) {
                     launch(false);
                     intakePower = 0;
                     autonomousState = AutonomousState.DRIVEOUTPARK;
@@ -267,7 +268,7 @@ public class GOSTRAIGHT extends OpMode {
                 break;
 
             case DRIVEOUTPARK:
-                if (drive(DRIVE_SPEED, 900, 0, DistanceUnit.MM, 10)) {
+                if (drive(DRIVE_SPEED, 760, 0, DistanceUnit.MM, 0.25)) {
                     autonomousState = AutonomousState.COMPLETE;
                     driveInitialized = false;
                 }
